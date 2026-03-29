@@ -36,6 +36,44 @@ DEEPSEEK_MODEL = os.getenv("DEEPSEEK_MODEL", "deepseek/deepseek-chat")
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000")
 BACKEND_URL = os.getenv("BACKEND_URL", "http://127.0.0.1:8000")
 
+# --- Create credentials files from environment variables if they don't exist ---
+# This allows Render/Docker to work with secrets as env vars
+def ensure_credentials_files():
+    """Create JSON credential files from environment variables if they don't exist."""
+    
+    # Handle client_secret.json
+    client_secret_path = os.path.join(BASE_DIR, "client_secret.json")
+    if not os.path.exists(client_secret_path):
+        client_secret_json = os.getenv("CLIENT_SECRET_JSON")
+        if client_secret_json:
+            try:
+                with open(client_secret_path, "w") as f:
+                    f.write(client_secret_json)
+                print(f"✅ Created {client_secret_path} from CLIENT_SECRET_JSON env var")
+            except Exception as e:
+                print(f"❌ Failed to write client_secret.json: {e}")
+                raise FileNotFoundError(f"Could not create client_secret.json: {e}")
+        else:
+            raise FileNotFoundError("CLIENT_SECRET_JSON environment variable not set and file not found")
+    
+    # Handle service_account.json
+    service_account_path = os.path.join(BASE_DIR, "service_account.json")
+    if not os.path.exists(service_account_path):
+        service_account_json = os.getenv("SERVICE_ACCOUNT_JSON")
+        if service_account_json:
+            try:
+                with open(service_account_path, "w") as f:
+                    f.write(service_account_json)
+                print(f"✅ Created {service_account_path} from SERVICE_ACCOUNT_JSON env var")
+            except Exception as e:
+                print(f"❌ Failed to write service_account.json: {e}")
+                raise FileNotFoundError(f"Could not create service_account.json: {e}")
+        else:
+            raise FileNotFoundError("SERVICE_ACCOUNT_JSON environment variable not set and file not found")
+
+# Create credentials files before importing anything that uses them
+ensure_credentials_files()
+
 # --- Verify client secret path exists ---
 CLIENT_SECRETS_FILE = os.path.join(BASE_DIR, os.getenv("GOOGLE_CLIENT_SECRET_PATH"))
 
